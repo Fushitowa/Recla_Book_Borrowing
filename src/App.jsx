@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createClient } from "@supabase/supabase-js";
+import { mergeDatabaseBooks } from "./catalog";
 
 const genres = [
   "All",
@@ -11,6 +12,8 @@ const genres = [
   "History",
   "Non-Fiction",
   "Children",
+  "Manga",
+  "Comics",
 ];
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
@@ -43,6 +46,15 @@ function App() {
   const [query, setQuery] = useState("");
   const [loadError, setLoadError] = useState("");
   const [isLoading, setIsLoading] = useState(true);
+  const [selectedBook, setSelectedBook] = useState(null);
+  const [borrowedBooks, setBorrowedBooks] = useState(() => {
+    try {
+      return new Set(JSON.parse(localStorage.getItem("bensel-borrowed") ?? "[]"));
+    } catch (error) {
+      console.error("Could not read saved borrows.", error);
+      return new Set();
+    }
+  });
   const searchRef = useRef(null);
 
   useEffect(() => {
@@ -55,21 +67,32 @@ function App() {
         return;
       }
 
-      const { data, error } = await supabase
+      const result = await supabase
         .from("books")
-        .select("title, author, genre, publication_year, cover_gradient, available")
+        .select(
+          "id, title, author, genre, publication_year, cover_gradient, available",
+        )
         .order("title");
+
+      const { data, error } = result;
 
       if (error) {
         setLoadError(error.message);
       } else {
-        setBooks(data ?? []);
+        setBooks(mergeDatabaseBooks(data ?? []));
       }
       setIsLoading(false);
     }
 
     loadBooks();
   }, []);
+
+  useEffect(() => {
+    localStorage.setItem(
+      "bensel-borrowed",
+      JSON.stringify([...borrowedBooks]),
+    );
+  }, [borrowedBooks]);
 
   useEffect(() => {
     function focusSearch(event) {
@@ -99,6 +122,12 @@ function App() {
     setQuery("");
     setActiveGenre("All");
     searchRef.current?.focus();
+  }
+
+  function confirmBorrow() {
+    if (!selectedBook) return;
+    setBorrowedBooks((current) => new Set([...current, selectedBook.id]));
+    setSelectedBook(null);
   }
 
   return (
@@ -235,19 +264,37 @@ function App() {
 
           {!isLoading && !loadError && filteredBooks.length > 0 && (
             <div className="book-grid">
-              {filteredBooks.map((book, index) => (
-                <article className="book-card" key={`${book.title}-${book.author}`}>
-                  <div
-                    className="book-cover"
-                    style={{ "--cover": book.cover_gradient }}
+              {filteredBooks.map((book, index) => {
+                const isBorrowed =
+                  !book.available || borrowedBooks.has(book.id);
+
+                return (
+                  <article
+                    className="book-card"
+                    key={book.id ?? `${book.title}-${book.author}`}
                   >
-                    <span className="cover-index">
-                      {String(index + 1).padStart(2, "0")}
-                    </span>
-                    <span className="cover-title">{book.title}</span>
-                    <span className="cover-rule" />
-                    <span className="cover-author">{book.author}</span>
-                  </div>
+                    <div
+                      className="book-cover"
+                      style={{ "--cover": book.cover_gradient }}
+                    >
+                      {book.cover_url ? (
+                        <img
+                          className="cover-photo"
+                          src={book.cover_url}
+                          alt={`Cover of ${book.title}`}
+                          loading="lazy"
+                          onError={(event) => {
+                            event.currentTarget.hidden = true;
+                          }}
+                        />
+                      ) : null}
+                      <span className="cover-index">
+                        {String(index + 1).padStart(2, "0")}
+                      </span>
+                      <span className="cover-title">{book.title}</span>
+                      <span className="cover-rule" />
+                      <span className="cover-author">{book.author}</span>
+                    </div>
                   <div className="book-details">
                     <div>
                       <p>{book.genre}</p>
@@ -255,12 +302,22 @@ function App() {
                       <span>by {book.author}</span>
                     </div>
                     <div className="book-status">
-                      <span className={book.available ? "available" : "borrowed"} />
-                      {book.available ? "Available" : "Borrowed"}
+                      <span className={isBorrowed ? "borrowed" : "available"} />
+                      {isBorrowed ? "Borrowed" : "Available"}
                     </div>
                   </div>
-                </article>
-              ))}
+                    <button
+                      className="borrow-button"
+                      type="button"
+                      disabled={isBorrowed}
+                      onClick={() => setSelectedBook(book)}
+                    >
+                      {isBorrowed ? "Already borrowed" : "Borrow this book"}
+                      {!isBorrowed && <ArrowIcon />}
+                    </button>
+                  </article>
+                );
+              })}
             </div>
           )}
 
@@ -304,6 +361,43 @@ function App() {
           </div>
         </section>
       </main>
+
+      {selectedBook && (
+        <div
+          className="borrow-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="borrow-title"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) setSelectedBook(null);
+          }}
+        >
+          <div className="borrow-dialog">
+            <p className="section-number">Borrow request</p>
+            <h2 id="borrow-title">Reserve “{selectedBook.title}”?</h2>
+            <p>
+              Confirm this borrow to mark the title unavailable on this device.
+              You can return it by clearing your saved borrowing list.
+            </p>
+            <div className="borrow-dialog-actions">
+              <button
+                type="button"
+                className="secondary-button"
+                onClick={() => setSelectedBook(null)}
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                className="primary-dialog-button"
+                onClick={confirmBorrow}
+              >
+                Confirm borrow
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <footer>
         <a className="brand footer-brand" href="#top">

@@ -5,6 +5,7 @@ create table if not exists public.books (
   genre text not null,
   publication_year integer not null,
   cover_gradient text not null,
+  cover_url text,
   available boolean not null default true,
   created_at timestamptz not null default now(),
   constraint books_title_author_key unique (title, author)

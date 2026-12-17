@@ -558,11 +558,35 @@ main {
   background: var(--cover);
 }
 
+.cover-photo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--cover);
+}
+
+.book-cover::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(
+    to top,
+    rgba(18, 33, 31, 0.88),
+    rgba(18, 33, 31, 0.08) 58%
+  );
+  pointer-events: none;
+}
+
 .book-cover::before {
   content: "";
   position: absolute;
   inset: 14px;
   border: 1px solid rgba(255, 255, 255, 0.24);
+  z-index: 2;
 }
 
 .cover-index {
@@ -571,6 +595,7 @@ main {
   right: 25px;
   font-family: var(--serif);
   font-size: 12px;
+  z-index: 3;
 }
 
 .cover-title {
@@ -580,6 +605,7 @@ main {
   font-family: var(--serif);
   font-size: 27px;
   line-height: 1.05;
+  z-index: 3;
 }
 
 .cover-rule {
@@ -587,6 +613,7 @@ main {
   height: 1px;
   margin: 16px 0 11px;
   background: rgba(255, 255, 255, 0.72);
+  z-index: 3;
 }
 
 .cover-author {
@@ -596,6 +623,7 @@ main {
   font-weight: 600;
   letter-spacing: 1.4px;
   text-transform: uppercase;
+  z-index: 3;
 }
 
 .book-details {
@@ -651,6 +679,103 @@ main {
 
 .book-status .borrowed {
   background: var(--amber);
+}
+
+.borrow-button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 18px;
+  border: 0;
+  border-top: 1px solid var(--line);
+  color: #fff;
+  background: var(--ink);
+  cursor: pointer;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.6px;
+  text-transform: uppercase;
+  transition: background 160ms ease;
+}
+
+.borrow-button:hover:not(:disabled) {
+  background: var(--amber-dark);
+}
+
+.borrow-button:disabled {
+  color: #7a8581;
+  background: #ece7df;
+  cursor: not-allowed;
+}
+
+.borrow-button svg {
+  width: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.borrow-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgba(18, 33, 31, 0.68);
+  backdrop-filter: blur(8px);
+}
+
+.borrow-dialog {
+  width: min(520px, 100%);
+  padding: 38px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: var(--paper-light);
+  box-shadow: 0 30px 80px rgba(18, 33, 31, 0.28);
+}
+
+.borrow-dialog h2 {
+  margin: 14px 0 18px;
+  font-family: var(--serif);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+.borrow-dialog > p:not(.section-number) {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.borrow-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 30px;
+}
+
+.borrow-dialog-actions button {
+  padding: 13px 17px;
+  cursor: pointer;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.secondary-button {
+  border: 1px solid var(--line);
+  color: var(--ink);
+  background: transparent;
+}
+
+.primary-dialog-button {
+  border: 1px solid var(--ink);
+  color: #fff;
+  background: var(--ink);
 }
 
 .loading-state,

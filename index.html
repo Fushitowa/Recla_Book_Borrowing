@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Browse and discover books by genre at Lasuta Librow.">
+  <title>Lasuta Librow - Browse Books</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="Lasuta Librow home">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        <span class="brand-copy">
+          <strong>Lasuta Librow</strong>
+          <small>Neighborhood library</small>
+        </span>
+      </a>
+
+      <form class="search-bar" id="search-form" role="search">
+        <svg aria-hidden="true" viewBox="0 0 24 24">
+          <circle cx="11" cy="11" r="7"></circle>
+          <path d="m16.5 16.5 4 4"></path>
+        </svg>
+        <input id="search-input" type="search" aria-label="Search books, authors, or genres" placeholder="Search books, authors, or genres">
+        <kbd aria-hidden="true">Ctrl K</kbd>
+      </form>
+
+      <div class="header-note">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span><small>Library status</small><strong>Open for browsing</strong></span>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span>Curated for every kind of reader</p>
+        <h1 id="hero-title">Find your next<br><span>great story.</span></h1>
+        <p class="hero-description">Browse a thoughtfully selected collection and discover a book that feels made for you.</p>
+        <a class="hero-action" href="#collection">Explore the collection <span aria-hidden="true">→</span></a>
+      </div>
+
+      <div class="hero-art" aria-hidden="true">
+        <div class="book-stack">
+          <span class="book book-one"></span>
+          <span class="book book-two"></span>
+          <span class="book book-three"></span>
+        </div>
+        <div class="hero-stat">
+          <strong id="hero-book-count">0</strong>
+          <span>Books ready to discover</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="browse-panel" id="collection" aria-labelledby="collection-title">
+      <div class="section-heading">
+        <div>
+          <p class="section-kicker">The collection</p>
+          <h2 id="collection-title">Browse by genre</h2>
+          <p class="section-description">Choose a genre or search for a title, author, or keyword.</p>
+        </div>
+        <span class="results-count" id="results-count" aria-live="polite">0 books</span>
+      </div>
+
+      <nav class="category-list" id="category-list" aria-label="Book categories">
+        <button class="category active" type="button" data-genre="All" aria-pressed="true">All books</button>
+        <button class="category" type="button" data-genre="Fiction" aria-pressed="false">Fiction</button>
+        <button class="category" type="button" data-genre="Fantasy" aria-pressed="false">Fantasy</button>
+        <button class="category" type="button" data-genre="Romance" aria-pressed="false">Romance</button>
+        <button class="category" type="button" data-genre="Mystery" aria-pressed="false">Mystery</button>
+        <button class="category" type="button" data-genre="Sci-Fi" aria-pressed="false">Sci-Fi</button>
+        <button class="category" type="button" data-genre="History" aria-pressed="false">History</button>
+        <button class="category" type="button" data-genre="Non-Fiction" aria-pressed="false">Non-Fiction</button>
+        <button class="category" type="button" data-genre="Children" aria-pressed="false">Children</button>
+      </nav>
+
+      <div class="book-grid" id="book-grid"></div>
+
+      <div class="empty-state" id="empty-state" hidden>
+        <span class="empty-icon" aria-hidden="true">⌕</span>
+        <h3>No books found</h3>
+        <p>Try a different title, author, or genre.</p>
+        <button type="button" id="clear-search">Clear search</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>Lasuta Librow</span>
+    <p>A quiet place for curious minds.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

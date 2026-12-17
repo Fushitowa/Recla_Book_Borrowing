@@ -1,27 +1,29 @@
-const books = [
-  { title: "The Midnight Library", author: "Matt Haig", genre: "Fiction", year: 2020, cover: "linear-gradient(145deg, #1d4d76, #0a2542)" },
-  { title: "The Hobbit", author: "J.R.R. Tolkien", genre: "Fantasy", year: 1937, cover: "linear-gradient(145deg, #bb754a, #743e35)" },
-  { title: "Pride and Prejudice", author: "Jane Austen", genre: "Romance", year: 1813, cover: "linear-gradient(145deg, #dc9f9c, #8f5b68)" },
-  { title: "The Silent Patient", author: "Alex Michaelides", genre: "Mystery", year: 2019, cover: "linear-gradient(145deg, #4f5d70, #253141)" },
-  { title: "Dune", author: "Frank Herbert", genre: "Sci-Fi", year: 1965, cover: "linear-gradient(145deg, #d99855, #854a35)" },
-  { title: "Sapiens", author: "Yuval Noah Harari", genre: "History", year: 2011, cover: "linear-gradient(145deg, #d6a457, #88652d)" },
-  { title: "Atomic Habits", author: "James Clear", genre: "Non-Fiction", year: 2018, cover: "linear-gradient(145deg, #d7d2ca, #87827e)" },
-  { title: "The Little Prince", author: "Antoine de Saint-Exupery", genre: "Children", year: 1943, cover: "linear-gradient(145deg, #79b5d8, #3f719a)" },
-  { title: "The Great Gatsby", author: "F. Scott Fitzgerald", genre: "Fiction", year: 1925, cover: "linear-gradient(145deg, #4e7598, #1e3f61)" },
-  { title: "The Name of the Wind", author: "Patrick Rothfuss", genre: "Fantasy", year: 2007, cover: "linear-gradient(145deg, #6e8a77, #2f4d45)" },
-  { title: "The Seven Husbands", author: "Taylor Jenkins Reid", genre: "Romance", year: 2017, cover: "linear-gradient(145deg, #dc8b79, #9a4f50)" },
-  { title: "The Martian", author: "Andy Weir", genre: "Sci-Fi", year: 2011, cover: "linear-gradient(145deg, #ba6547, #653c34)" }
-];
+const { url, anonKey } = window.SUPABASE_CONFIG;
+const supabase = window.supabase.createClient(url, anonKey);
 
 const grid = document.querySelector("#book-grid");
 const searchInput = document.querySelector("#search-input");
 const searchForm = document.querySelector("#search-form");
 const categoryList = document.querySelector("#category-list");
 const resultsCount = document.querySelector("#results-count");
-const heroBookCount = document.querySelector("#hero-book-count");
+const heroBookCount = document.query.querySelector("#hero-book-count");
 const emptyState = document.querySelector("#empty-state");
+const emptyTitle = document.querySelector("#empty-title");
+const emptyMessage = document.query.querySelector("#empty-message");
 const clearSearch = document.querySelector("#clear-search");
+
 let activeGenre = "All";
+let books = [];
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[character]);
+}
 
 function renderBooks() {
   const query = searchInput.value.trim().toLowerCase();
@@ -33,16 +35,16 @@ function renderBooks() {
 
   grid.innerHTML = filtered.map((book) => `
     <article class="book-card">
-      <div class="cover" style="--cover: ${book.cover}">
-        <span class="cover-title">${book.title}</span>
-        <span class="cover-genre">${book.genre}</span>
+      <div class="cover" style="--cover: ${escapeHtml(book.cover_gradient)}">
+        <span class="cover-title">${escapeHtml(book.title)}</span>
+        <span class="cover-genre">${escapeHtml(book.genre)}</span>
       </div>
       <div class="book-info">
-        <h3>${book.title}</h3>
-        <p class="book-author">by ${book.author}</p>
+        <h3>${escapeHtml(book.title)}</h3>
+        <p class="book-author">by ${escapeHtml(book.author)}</p>
         <div class="book-meta">
-          <span>${book.year}</span>
-          <span class="availability">Available</span>
+          <span>${escapeHtml(book.publication_year)}</span>
+          <span class="availability">${book.available ? "Available" : "Borrowed"}</span>
         </div>
       </div>
     </article>
@@ -51,6 +53,31 @@ function renderBooks() {
   resultsCount.textContent = `${filtered.length} ${filtered.length === 1 ? "book" : "books"}`;
   emptyState.hidden = filtered.length !== 0;
   grid.hidden = filtered.length === 0;
+}
+
+async function loadBooks() {
+  resultsCount.textContent = "Loading...";
+  emptyState.hidden = true;
+  grid.hidden = true;
+
+  const { data, error } = await supabase
+    .from("books")
+    .select("title, author, genre, publication_year, cover_gradient, available")
+    .order("title");
+
+  if (error) {
+    emptyState.hidden = false;
+    emptyTitle.textContent = "Unable to load the collection";
+    emptyMessage.textContent = error.message;
+    resultsCount.textContent = "0 books";
+    return;
+  }
+
+  books = data;
+  heroBookCount.textContent = books.length;
+  emptyTitle.textContent = "No books found";
+  emptyMessage.textContent = "Try a different title, author, or genre.";
+  renderBooks();
 }
 
 categoryList.addEventListener("click", (event) => {
@@ -88,5 +115,4 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-heroBookCount.textContent = books.length;
-renderBooks();
+loadBooks();

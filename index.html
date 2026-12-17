@@ -82,8 +82,8 @@
 
       <div class="empty-state" id="empty-state" hidden>
         <span class="empty-icon" aria-hidden="true">⌕</span>
-        <h3>No books found</h3>
-        <p>Try a different title, author, or genre.</p>
+        <h3 id="empty-title">No books found</h3>
+        <p id="empty-message">Try a different title, author, or genre.</p>
         <button type="button" id="clear-search">Clear search</button>
       </div>
     </section>
@@ -94,6 +94,8 @@
     <p>A quiet place for curious minds.</p>
   </footer>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

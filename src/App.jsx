@@ -20,6 +20,23 @@ const supabase =
     ? createClient(supabaseUrl, supabaseAnonKey)
     : null;
 
+function SearchIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="11" cy="11" r="6.5" />
+      <path d="m16 16 4 4" />
+    </svg>
+  );
+}
+
+function ArrowIcon() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M5 12h14M14 7l5 5-5 5" />
+    </svg>
+  );
+}
+
 function App() {
   const [books, setBooks] = useState([]);
   const [activeGenre, setActiveGenre] = useState("All");
@@ -78,142 +95,168 @@ function App() {
     });
   }, [activeGenre, books, query]);
 
-  function clearSearch() {
+  function clearFilters() {
     setQuery("");
     setActiveGenre("All");
     searchRef.current?.focus();
   }
 
   return (
-    <>
-      <header className="site-header">
-        <div className="header-inner">
-          <a className="brand" href="#top" aria-label="Lasuta Librow home">
-            <span className="brand-mark" aria-hidden="true">L</span>
-            <span className="brand-copy">
-              <strong>Lasuta Librow</strong>
-              <small>Neighborhood library</small>
-            </span>
-          </a>
+    <div className="site-shell">
+      <header className="topbar">
+        <a className="brand" href="#top" aria-label="Bensel Book Borrowing home">
+          <span className="brand-symbol" aria-hidden="true">
+            <span />
+            <span />
+          </span>
+          <span>
+            <strong>Bensel</strong>
+            <small>Book Borrowing</small>
+          </span>
+        </a>
 
-          <form
-            className="search-bar"
-            role="search"
-            onSubmit={(event) => event.preventDefault()}
-          >
-            <svg aria-hidden="true" viewBox="0 0 24 24">
-              <circle cx="11" cy="11" r="7" />
-              <path d="m16.5 16.5 4 4" />
-            </svg>
-            <input
-              ref={searchRef}
-              type="search"
-              aria-label="Search books, authors, or genres"
-              placeholder="Search books, authors, or genres"
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-            <kbd aria-hidden="true">Ctrl K</kbd>
-          </form>
+        <nav className="topnav" aria-label="Primary navigation">
+          <a href="#collection">Collection</a>
+          <a href="#how-it-works">How it works</a>
+        </nav>
 
-          <div className="header-note">
-            <span className="status-dot" aria-hidden="true" />
-            <span>
-              <small>Library status</small>
-              <strong>Open for browsing</strong>
-            </span>
-          </div>
-        </div>
+        <a className="availability-pill" href="#collection">
+          <span />
+          Browse available books
+        </a>
       </header>
 
       <main id="top">
-        <section className="hero" aria-labelledby="hero-title">
-          <div className="hero-copy">
+        <section className="hero">
+          <div className="hero-content">
             <p className="eyebrow">
-              <span />Curated for every kind of reader
+              <span>01</span>
+              Community library
             </p>
-            <h1 id="hero-title">
-              Find your next
+            <h1>
+              Stories worth
               <br />
-              <span>great story.</span>
+              <em>borrowing.</em>
             </h1>
             <p className="hero-description">
-              Browse a thoughtfully selected collection and discover a book that
-              feels made for you.
+              A considered collection for curious readers. Discover your next
+              book, browse by mood, and borrow something memorable.
             </p>
-            <a className="hero-action" href="#collection">
-              Explore the collection <span aria-hidden="true">→</span>
-            </a>
+            <div className="hero-actions">
+              <a className="primary-action" href="#collection">
+                Explore the collection
+                <ArrowIcon />
+              </a>
+              <span className="hero-note">
+                <strong>{books.length || "—"}</strong>
+                titles in the collection
+              </span>
+            </div>
           </div>
 
-          <div className="hero-art" aria-hidden="true">
-            <div className="book-stack">
-              <span className="book book-one" />
-              <span className="book book-two" />
-              <span className="book book-three" />
-            </div>
-            <div className="hero-stat">
-              <strong>{books.length}</strong>
-              <span>Books ready to discover</span>
+          <div className="hero-visual" aria-hidden="true">
+            <div className="visual-frame">
+              <span className="frame-label">Selected reading</span>
+              <div className="book-object book-object-one">
+                <span>B</span>
+              </div>
+              <div className="book-object book-object-two">
+                <span>Read<br />well</span>
+              </div>
+              <div className="book-object book-object-three">
+                <span>Stories<br />inside</span>
+              </div>
+              <div className="visual-caption">
+                <span>01</span>
+                <p>Books selected for every kind of reader.</p>
+              </div>
             </div>
           </div>
         </section>
 
-        <section
-          className="browse-panel"
-          id="collection"
-          aria-labelledby="collection-title"
-        >
-          <div className="section-heading">
+        <section className="catalog" id="collection" aria-labelledby="catalog-title">
+          <div className="catalog-heading">
             <div>
-              <p className="section-kicker">The collection</p>
-              <h2 id="collection-title">Browse by genre</h2>
-              <p className="section-description">
-                Choose a genre or search for a title, author, or keyword.
-              </p>
+              <p className="section-number">02 / Collection</p>
+              <h2 id="catalog-title">Find a book to borrow</h2>
             </div>
-            <span className="results-count" aria-live="polite">
+            <p>
+              Search the full collection or narrow it down by genre.
+            </p>
+          </div>
+
+          <div className="catalog-toolbar">
+            <form
+              className="search-field"
+              role="search"
+              onSubmit={(event) => event.preventDefault()}
+            >
+              <SearchIcon />
+              <input
+                ref={searchRef}
+                type="search"
+                aria-label="Search books, authors, or genres"
+                placeholder="Search title, author, or genre..."
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+              />
+              <kbd>Ctrl K</kbd>
+            </form>
+
+            <span className="result-count" aria-live="polite">
               {isLoading
-                ? "Loading..."
+                ? "Loading collection"
                 : `${filteredBooks.length} ${
-                    filteredBooks.length === 1 ? "book" : "books"
+                    filteredBooks.length === 1 ? "title" : "titles"
                   }`}
             </span>
           </div>
 
-          <nav className="category-list" aria-label="Book categories">
+          <div className="genre-row" aria-label="Filter books by genre">
             {genres.map((genre) => (
               <button
                 key={genre}
-                className={`category ${activeGenre === genre ? "active" : ""}`}
                 type="button"
+                className={activeGenre === genre ? "active" : ""}
                 aria-pressed={activeGenre === genre}
                 onClick={() => setActiveGenre(genre)}
               >
-                {genre === "All" ? "All books" : genre}
+                {genre === "All" ? "All titles" : genre}
               </button>
             ))}
-          </nav>
+          </div>
+
+          {isLoading && (
+            <div className="loading-state" aria-live="polite">
+              <span />
+              Preparing the collection...
+            </div>
+          )}
 
           {!isLoading && !loadError && filteredBooks.length > 0 && (
             <div className="book-grid">
-              {filteredBooks.map((book) => (
+              {filteredBooks.map((book, index) => (
                 <article className="book-card" key={`${book.title}-${book.author}`}>
                   <div
-                    className="cover"
+                    className="book-cover"
                     style={{ "--cover": book.cover_gradient }}
                   >
+                    <span className="cover-index">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
                     <span className="cover-title">{book.title}</span>
-                    <span className="cover-genre">{book.genre}</span>
+                    <span className="cover-rule" />
+                    <span className="cover-author">{book.author}</span>
                   </div>
-                  <div className="book-info">
-                    <h3>{book.title}</h3>
-                    <p className="book-author">by {book.author}</p>
-                    <div className="book-meta">
-                      <span>{book.publication_year}</span>
-                      <span className="availability">
-                        {book.available ? "Available" : "Borrowed"}
-                      </span>
+                  <div className="book-details">
+                    <div>
+                      <p>{book.genre}</p>
+                      <h3>{book.title}</h3>
+                      <span>by {book.author}</span>
+                    </div>
+                    <div className="book-status">
+                      <span className={book.available ? "available" : "borrowed"} />
+                      {book.available ? "Available" : "Borrowed"}
                     </div>
                   </div>
                 </article>
@@ -223,27 +266,60 @@ function App() {
 
           {!isLoading && (loadError || filteredBooks.length === 0) && (
             <div className="empty-state">
-              <span className="empty-icon" aria-hidden="true">⌕</span>
-              <h3>{loadError ? "Unable to load the collection" : "No books found"}</h3>
-              <p>
-                {loadError ||
-                  "Try a different title, author, or genre."}
-              </p>
+              <span className="empty-mark">B</span>
+              <div>
+                <h3>{loadError ? "The collection could not be loaded" : "No matching titles"}</h3>
+                <p>
+                  {loadError ||
+                    "Try another search or reset the current genre filter."}
+                </p>
+              </div>
               {!loadError && (
-                <button type="button" onClick={clearSearch}>
-                  Clear search
+                <button type="button" onClick={clearFilters}>
+                  Reset filters
                 </button>
               )}
             </div>
           )}
         </section>
+
+        <section className="how-it-works" id="how-it-works">
+          <p className="section-number">03 / Borrowing guide</p>
+          <div className="steps">
+            <div>
+              <span>01</span>
+              <h3>Find your title</h3>
+              <p>Browse the collection and search by title, author, or genre.</p>
+            </div>
+            <div>
+              <span>02</span>
+              <h3>Check availability</h3>
+              <p>Each listing shows whether a book is ready to borrow.</p>
+            </div>
+            <div>
+              <span>03</span>
+              <h3>Visit the library</h3>
+              <p>Come by and borrow your selected title from the collection.</p>
+            </div>
+          </div>
+        </section>
       </main>
 
       <footer>
-        <span>Lasuta Librow</span>
-        <p>A quiet place for curious minds.</p>
+        <a className="brand footer-brand" href="#top">
+          <span className="brand-symbol" aria-hidden="true">
+            <span />
+            <span />
+          </span>
+          <span>
+            <strong>Bensel</strong>
+            <small>Book Borrowing</small>
+          </span>
+        </a>
+        <p>A thoughtful library for the community.</p>
+        <a href="#top">Back to top ↑</a>
       </footer>
-    </>
+    </div>
   );
 }
 

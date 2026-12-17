@@ -1,28 +1,32 @@
 # Bensel Book Borrowing
 
-Bensel Book Borrowing is a responsive web application for browsing and borrowing books from a community library collection.
+This is a book borrowing website that I made for my classmate. I wanted to help them, and at the same time, I wanted to gain more experience in web development.
 
-## About the Project
+I enjoy programming, so I decided to turn this idea into a real project. The website lets people browse a collection of books, search for titles, filter them by genre, view their covers, and borrow a book through a simple confirmation screen.
 
-I created this project for my classmates because I wanted to help them while gaining more experience in web development. As someone who loves programming, I enjoy turning ideas into practical applications and learning new skills through hands-on projects.
+## What I Built
 
-The application presents a polished catalog of novels, manga, comics, and other reading materials. It includes search, genre filters, real cover artwork, availability information, and a borrowing interaction designed for a professional user experience.
+The project is a responsive React website with a clean library-style design. It has a collection of 70 books, including novels, manga, comics, and other reading materials.
 
-## Features
+Some of the features are:
 
-- Responsive React and Vite interface
-- 70-book catalog across multiple genres
-- Real book cover artwork sourced from Open Library
+- A responsive layout for desktop, tablet, and mobile screens
 - Search by title, author, or genre
-- Genre-based filtering
-- Grid-style book display
-- Availability status for each title
-- Borrow confirmation dialog
-- Borrowing state saved in the browser
-- Automatic fallback catalog when Supabase has not yet been seeded
-- Supabase integration for database-backed book records
+- Genre filters for Fiction, Fantasy, Romance, Mystery, Sci-Fi, History, Non-Fiction, Children, Manga, and Comics
+- Real book cover images
+- Availability status for every book
+- A grid-style book collection
+- A borrow confirmation dialog
+- Borrowing information saved in the browser
+- Supabase support for database-backed book records
 
-## Technology
+## Why I Made It
+
+I made this project mainly to help my classmate, but I also wanted to improve my skills in web development. Building it helped me practice React, Vite, JavaScript, CSS, environment variables, Supabase, and working with a real data collection.
+
+I also wanted the project to look professional, not just work. I focused on the layout, spacing, colors, responsive behavior, and the overall user experience.
+
+## Tools I Used
 
 - React 19
 - Vite
@@ -31,97 +35,88 @@ The application presents a polished catalog of novels, manga, comics, and other 
 - Supabase
 - Open Library cover images
 
-## Getting Started
+## Running the Project
 
-### Requirements
+You need Node.js and npm installed on your computer.
 
-- Node.js 18 or newer
-- npm
-- A Supabase project, optional for database-backed records
+First, install the project dependencies:
 
-### Installation
+```bash
+npm install
+```
 
-1. Clone the repository:
+Then, copy the environment example:
 
-   ```bash
-   git clone https://github.com/Fushitowa/Recla_Book_Borrowing.git
-   cd Recla_Book_Borrowing
-   ```
+```bash
+cp .env.example .env
+```
 
-2. Install the dependencies:
+Add your Supabase information to `.env`:
 
-   ```bash
-   npm install
-   ```
+```env
+VITE_SUPABASE_URL=https://your-project.supabase.co
+VITE_SUPABASE_ANON_KEY=your_supabase_publishable_key
+```
 
-3. Create a local environment file:
+Start the development server:
 
-   ```bash
-   cp .env.example .env
-   ```
+```bash
+npm run dev
+```
 
-4. Add your Supabase project values to `.env`:
+Vite will show the local address in the terminal. Open that address in your browser.
 
-   ```env
-   VITE_SUPABASE_URL=https://your-project.supabase.co
-   VITE_SUPABASE_ANON_KEY=your_supabase_publishable_key
-   ```
+## Using Supabase
 
-5. Start the development server:
-
-   ```bash
-   npm run dev
-   ```
-
-6. Open the local address shown by Vite in your browser.
-
-## Supabase Setup
-
-The application can display its built-in catalog without a database connection. To use Supabase records, run the SQL in `supabase/complete_setup.sql` in the Supabase SQL Editor.
+The website already has a built-in catalog, so it can still display books without Supabase. If you want to connect it to a database, open `supabase/complete_setup.sql` and run it in the Supabase SQL Editor.
 
 The setup script:
 
-- Creates the `books` table if it does not exist
-- Adds the `cover_url` column
-- Enables public read access through Row Level Security
-- Inserts and updates the full book catalog
+- Creates the `books` table
+- Adds the cover image column
+- Enables public reading access
+- Inserts the full book collection
 
-For a new database, `supabase/complete_setup.sql` is the recommended setup file. The files in `supabase/migrations/` are intended for incremental schema changes.
+I recommend using `supabase/complete_setup.sql` when setting up a new database. The migration files are for making smaller database changes over time.
 
-## Available Scripts
+## Commands
 
-| Command | Description |
-| --- | --- |
-| `npm run dev` | Starts the Vite development server |
-| `npm run build` | Creates an optimized production build |
-| `npm run preview` | Preview the production build locally |
+```bash
+npm run dev      # Start the development server
+npm run build    # Create a production build
+npm run preview  # Preview the production build
+```
 
-## Project Structure
+## Project Files
 
 ```text
 src/
-  App.jsx          Main React application and interface
-  catalog.js       Built-in catalog and database merge logic
-  main.jsx         React entry point
+  App.jsx       Main React interface
+  catalog.js    Built-in book catalog and database merge logic
+  main.jsx      React entry point
+
 supabase/
   complete_setup.sql
   seed.sql
   migrations/
-styles.css         Application styling
-.env.example       Environment variable template
-vite.config.js     Vite and React configuration
+
+styles.css      Website styling
+.env.example    Environment variable template
+vite.config.js  Vite configuration
 ```
 
-## Borrowing Behavior
+## How Borrowing Works
 
-The borrowing dialog records selections in the browser's `localStorage`. This provides a simple demonstration of borrowing behavior without requiring authentication or a backend write policy.
+When you click **Borrow this book**, the website opens a confirmation dialog. After confirming, the book is marked as borrowed on that browser.
 
-For a production library, borrowing records should be stored in a protected database table and connected to authenticated users.
+I saved this state in `localStorage` so the borrowing example works without a login system. For a real library application, I would connect this feature to authenticated users and store the borrowing records in a protected database table.
 
-## Environment and Security
+## A Note About the Environment File
 
-Never commit `.env` or real private credentials. The Supabase publishable key is intended for client-side use, but service-role keys and other private credentials must remain on a secure server and never be added to this project.
+Do not upload your `.env` file to GitHub. It contains your local project settings and should stay private.
 
-## License
+The Supabase publishable key is meant to be used by a client application, but private keys and service-role keys should never be placed in the frontend.
 
-This project is intended for educational and portfolio purposes.
+## Final Note
+
+This project is mainly for learning and educational purposes. I made it because I wanted to help my classmate and become a better web developer through practice.
